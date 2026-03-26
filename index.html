@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RCPL League Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{--gold:#ff8c00;--green:#4cff72;--red:#ff4444;--yellow:#ffe066;--bg:#08080f;--card:#12121e;--card2:#1a1a2e;--border:#22223a;--text:#e0e0e0;--dim:#555566;--dimmer:#2a2a3a;}
+body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;}
+.topbar{background:var(--card);border-bottom:1px solid var(--border);padding:10px 16px;display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:100;}
+.app-title{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--gold);letter-spacing:3px;white-space:nowrap;}
+.season-selector{display:flex;align-items:center;gap:6px;margin-left:auto;}
+.season-sel-label{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;color:var(--dim);}
+select.season-pick{background:var(--card2);border:1px solid var(--gold);border-radius:8px;padding:5px 10px;color:var(--gold);font-family:'Bebas Neue',sans-serif;font-size:13px;outline:none;cursor:pointer;}
+.btn-ns{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:1px;background:rgba(76,255,114,0.15);color:var(--green);border:1px solid var(--green);border-radius:8px;padding:5px 10px;cursor:pointer;}
+.btn-ns:hover{background:rgba(76,255,114,0.3);}
+nav{background:var(--card);border-bottom:1px solid var(--border);padding:0 16px;display:flex;overflow-x:auto;position:sticky;top:49px;z-index:99;}
+.tab{font-family:'Bebas Neue',sans-serif;font-size:12px;letter-spacing:2px;color:var(--dim);padding:12px 12px;cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent;transition:.2s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+.page{display:none;padding:16px;max-width:600px;margin:0 auto;}
+.page.active{display:block;}
+.sec-head{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:4px;color:var(--dim);margin:18px 0 10px;}
+.season-banner{background:linear-gradient(135deg,#1a1200,#2a1f00);border:1px solid var(--gold);border-radius:12px;padding:13px 16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;}
+.sb-title{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--gold);letter-spacing:3px;}
+.sb-status{font-size:10px;color:var(--dim);letter-spacing:2px;}
+.sb-matches{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--yellow);}
+.points-table{width:100%;border-collapse:collapse;margin-bottom:14px;}
+.points-table th{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:2px;color:var(--dim);padding:7px 5px;text-align:center;border-bottom:1px solid var(--border);}
+.points-table th:first-child{text-align:left;}
+.points-table td{padding:9px 5px;text-align:center;font-size:13px;font-weight:600;border-bottom:1px solid var(--dimmer);}
+.points-table td:first-child{text-align:left;}
+.team-cell{display:flex;align-items:center;gap:7px;}
+.team-flag-sm{font-size:17px;}
+.team-name-sm{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;}
+.qual{color:var(--green);}
+.pts-cell{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--gold);}
+.nrr-pos{color:var(--green);}
+.nrr-neg{color:var(--red);}
+.pos-badge{font-family:'Bebas Neue',sans-serif;font-size:11px;width:22px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;}
+.pos-1,.pos-2,.pos-3,.pos-4{background:rgba(76,255,114,0.15);color:var(--green);}
+.pos-5,.pos-6{background:rgba(255,68,68,0.1);color:var(--red);}
+.match-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:12px;margin-bottom:8px;cursor:pointer;transition:.2s;}
+.match-card:hover{border-color:var(--gold);transform:translateY(-1px);}
+.match-meta{font-size:10px;color:var(--dim);letter-spacing:2px;margin-bottom:6px;font-family:'Bebas Neue',sans-serif;}
+.match-teams{display:flex;align-items:center;justify-content:space-between;}
+.match-team{display:flex;align-items:center;gap:5px;flex:1;}
+.match-team.right{flex-direction:row-reverse;}
+.mt-flag{font-size:18px;}
+.mt-name{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:1px;}
+.mt-score{font-family:'Bebas Neue',sans-serif;font-size:12px;color:var(--gold);}
+.match-vs{font-family:'Bebas Neue',sans-serif;font-size:10px;color:var(--dim);padding:0 5px;}
+.match-result{font-size:10px;color:var(--green);text-align:center;margin-top:5px;letter-spacing:1px;}
+.match-pending{font-size:10px;color:var(--dim);text-align:center;margin-top:5px;letter-spacing:1px;}
+.form-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:14px;margin-bottom:12px;}
+.form-title{font-family:'Bebas Neue',sans-serif;font-size:11px;letter-spacing:3px;color:var(--gold);margin-bottom:12px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.form-group{display:flex;flex-direction:column;gap:3px;}
+label{font-size:10px;color:var(--dim);letter-spacing:2px;font-family:'Bebas Neue',sans-serif;}
+input,select{background:var(--card2);border:1px solid var(--border);border-radius:7px;padding:7px 9px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;outline:none;width:100%;transition:.2s;}
+input:focus,select:focus{border-color:var(--gold);}
+select option{background:var(--card2);}
+.btn{font-family:'Bebas Neue',sans-serif;letter-spacing:2px;padding:9px 16px;border-radius:7px;border:none;cursor:pointer;font-size:11px;transition:.2s;}
+.btn-primary{background:var(--gold);color:#000;}
+.btn-primary:hover{background:var(--yellow);}
+.btn-danger{background:rgba(255,68,68,0.15);color:var(--red);border:1px solid var(--red);}
+.btn-sm{padding:4px 9px;font-size:10px;}
+.btn-full{width:100%;}
+.btn-ghost{background:var(--dimmer);color:var(--text);border:none;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:200;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:17px;width:100%;max-width:520px;margin:auto;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:3px;color:var(--gold);}
+.modal-close{background:none;border:none;color:var(--dim);font-size:20px;cursor:pointer;}
+.sc-table{width:100%;border-collapse:collapse;margin-bottom:10px;}
+.sc-table th{font-size:9px;letter-spacing:2px;color:var(--dim);padding:5px 3px;border-bottom:1px solid var(--border);font-family:'Bebas Neue',sans-serif;}
+.sc-table th:first-child{text-align:left;}
+.sc-table td{padding:5px 3px;font-size:11px;font-weight:600;border-bottom:1px solid var(--dimmer);text-align:center;}
+.sc-table td:first-child{text-align:left;}
+.sc-total{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--green);text-align:right;margin-bottom:10px;}
+.sc-div{border:none;border-top:1px solid var(--border);margin:10px 0;}
+.bracket-wrap{display:flex;flex-direction:column;align-items:center;width:100%;}
+.b-stage{display:grid;grid-template-columns:1fr 38px 1fr;width:100%;align-items:center;margin-bottom:7px;}
+.b-single{display:flex;justify-content:center;width:100%;margin-bottom:7px;}
+.b-card{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px;}
+.b-label{font-family:'Bebas Neue',sans-serif;font-size:9px;letter-spacing:2px;color:var(--gold);margin-bottom:6px;}
+.b-team{display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:5px;margin-bottom:3px;font-family:'Bebas Neue',sans-serif;font-size:11px;border-left:3px solid var(--border);}
+.b-team.seed{background:rgba(255,140,0,0.07);border-left-color:var(--gold);}
+.b-team.tbd{background:rgba(255,255,255,0.03);border-left-color:var(--dimmer);color:var(--dim);}
+.b-note{font-size:9px;color:var(--dim);text-align:center;margin-top:3px;}
+.b-vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+.b-vs-line{width:1px;height:13px;background:var(--border);}
+.b-vs-txt{font-family:'Bebas Neue',sans-serif;font-size:8px;color:var(--dimmer);}
+.b-arrow{text-align:center;color:var(--gold);font-size:13px;margin:1px 0 4px;width:100%;}
+.final-card{background:linear-gradient(135deg,#1a1200,#2a1f00);border:2px solid var(--gold);border-radius:11px;padding:13px;text-align:center;min-width:190px;}
+.final-label{font-family:'Bebas Neue',sans-serif;font-size:10px;letter-spacing:3px;color:var(--gold);margin-bottom:6px;}
+.final-teams{font-family:'Bebas Neue',sans-serif;font-size:13px;color:var(--yellow);line-height:1.7;}
+.history-card{background:var(--card);border:1px solid var(--border);border-radius:11px;padding:13px;margin-bottom:8px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:.2s;}
+.history-card:hover{border-color:var(--gold);}
+.hist-season{font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--dim);width:34px;}
+.hist-champion{font-family:'Bebas Neue',sans-serif;font-size:15px;color:var(--gold);letter-spacing:1px;}
+.hist-sub{font-size:11px;color:var(--dim);}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:13px;}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:12px;text-align:center;}
+.stat-num{font-family:'Bebas Neue',sans-serif;font-size:25px;color:var(--gold);}
+.stat-lbl{font-size:10px;color:var(--dim);letter-spacing:2px;margin-top:2px;}
+.top-row{background:var(--card);border:1px solid var(--border);border-radius:7px;padding:8px 12px;margin-bottom:5px;display:flex;align-items:center;gap:7px;}
+.top-rank{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--dim);width:20px;}
+.top-name{flex:1;font-size:13px;font-weight:600;}
+.top-sub{font-size:10px;color:var(--dim);}
+.top-val{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--gold);}
+.team-setup-row{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:10px;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.ns-modal{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:18px;width:100%;max-width:360px;margin:auto;}
+.ns-title{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;color:var(--gold);margin-bottom:14px;}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#000;font-family:'Bebas Neue',sans-serif;letter-spacing:2px;font-size:11px;padding:8px 16px;border-radius:20px;z-index:300;transition:.3s;opacity:0;}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+.no-data{color:var(--dim);text-align:center;padding:36px;letter-spacing:2px;font-family:'Bebas Neue',sans-serif;font-size:11px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.page.active>*{animation:fadeUp .25s ease both;}
+</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="app-title">🏏 RCPL</div>
+  <div class="season-selector">
+    <span class="season-sel-label">SEASON</span>
+    <select class="season-pick" id="seasonPick" onchange="switchSeason()"></select>
+    <button class="btn-ns" onclick="openNewSeason()">+ NEW</button>
+  </div>
+</div>
+
+<nav>
+  <div class="tab active" onclick="showPage('table',this)">TABLE</div>
+  <div class="tab" onclick="showPage('matches',this)">MATCHES</div>
+  <div class="tab" onclick="showPage('entry',this)">+ ENTRY</div>
+  <div class="tab" onclick="showPage('bracket',this)">BRACKET</div>
+  <div class="tab" onclick="showPage('stats',this)">STATS</div>
+  <div class="tab" onclick="showPage('history',this)">HISTORY</div>
+  <div class="tab" onclick="showPage('setup',this)">SETUP</div>
+</nav>
+
+<!-- TABLE -->
+<div class="page active" id="page-table">
+  <div class="season-banner" id="seasonBanner"></div>
+  <div class="sec-head">POINTS TABLE</div>
+  <table class="points-table"><thead><tr><th>#</th><th style="text-align:left">TEAM</th><th>P</th><th>W</th><th>L</th><th>PTS</th><th>NRR</th></tr></thead><tbody id="pointsBody"></tbody></table>
+  <div style="font-size:10px;color:var(--dim);letter-spacing:1px;">✅ Top 4 qualify &nbsp;•&nbsp; NRR tiebreaker</div>
+</div>
+
+<!-- MATCHES -->
+<div class="page" id="page-matches">
+  <div class="sec-head">ALL MATCHES</div>
+  <div id="matchList"></div>
+</div>
+
+<!-- ENTRY -->
+<div class="page" id="page-entry">
+  <div class="sec-head">ADD MATCH RESULT</div>
+  <div class="form-card">
+    <div class="form-title">MATCH DETAILS</div>
+    <div class="form-row">
+      <div class="form-group"><label>Match #</label><input type="number" id="matchNum" min="1"></div>
+      <div class="form-group"><label>Description</label><input type="text" id="matchTitle" placeholder="IND vs SA"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Team 1 (Bats 1st)</label><select id="team1Sel"></select></div>
+      <div class="form-group"><label>Team 2 (Bats 2nd)</label><select id="team2Sel"></select></div>
+    </div>
+  </div>
+  <div class="form-card">
+    <div class="form-title" id="inn1Title">TEAM 1 INNINGS</div>
+    <div class="form-row">
+      <div class="form-group"><label>Runs</label><input type="number" id="t1runs" placeholder="0"></div>
+      <div class="form-group"><label>Wickets</label><input type="number" id="t1wkts" placeholder="0" min="0" max="10"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Overs</label><input type="number" id="t1overs" placeholder="20.0" step="0.1"></div>
+      <div class="form-group"><label>Extras</label><input type="number" id="t1extras" placeholder="0"></div>
+    </div>
+    <div class="sec-head" style="margin-top:8px;">BATSMEN</div>
+    <div id="t1batsmen"></div>
+    <button class="btn btn-sm btn-ghost" style="margin-top:4px;" onclick="addBatsman(1)">+ Batsman</button>
+    <div class="sec-head" style="margin-top:11px;">BOWLERS</div>
+    <div id="t1bowlers"></div>
+    <button class="btn btn-sm btn-ghost" style="margin-top:4px;" onclick="addBowler(1)">+ Bowler</button>
+  </div>
+  <div class="form-card">
+    <div class="form-title" id="inn2Title">TEAM 2 INNINGS</div>
+    <div class="form-row">
+      <div class="form-group"><label>Runs</label><input type="number" id="t2runs" placeholder="0"></div>
+      <div class="form-group"><label>Wickets</label><input type="number" id="t2wkts" placeholder="0" min="0" max="10"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Overs</label><input type="number" id="t2overs" placeholder="20.0" step="0.1"></div>
+      <div class="form-group"><label>Extras</label><input type="number" id="t2extras" placeholder="0"></div>
+    </div>
+    <div class="sec-head" style="margin-top:8px;">BATSMEN</div>
+    <div id="t2batsmen"></div>
+    <button class="btn btn-sm btn-ghost" style="margin-top:4px;" onclick="addBatsman(2)">+ Batsman</button>
+    <div class="sec-head" style="margin-top:11px;">BOWLERS</div>
+    <div id="t2bowlers"></div>
+    <button class="btn btn-sm btn-ghost" style="margin-top:4px;" onclick="addBowler(2)">+ Bowler</button>
+  </div>
+  <div class="form-card">
+    <div class="form-title">RESULT</div>
+    <div class="form-row">
+      <div class="form-group"><label>Winner</label><select id="winnerSel"><option value="">-- Winner --</option></select></div>
+      <div class="form-group"><label>Result Text</label><input type="text" id="resultDesc" placeholder="India won by 10 wkts"></div>
+    </div>
+  </div>
+  <button class="btn btn-primary btn-full" onclick="saveMatch()">💾 SAVE MATCH</button>
+  <div style="height:24px;"></div>
+</div>
+
+<!-- BRACKET -->
+<div class="page" id="page-bracket">
+  <div class="sec-head">PLAYOFF BRACKET</div>
+  <div class="bracket-wrap" id="bracketWrap"></div>
+</div>
+
+<!-- STATS -->
+<div class="page" id="page-stats">
+  <div class="sec-head">SEASON STATS</div>
+  <div class="stat-grid" id="statGrid"></div>
+  <div class="sec-head">TOP RUN SCORERS</div>
+  <div id="topBatsmen"></div>
+  <div class="sec-head">TOP WICKET TAKERS</div>
+  <div id="topBowlers"></div>
+</div>
+
+<!-- HISTORY -->
+<div class="page" id="page-history">
+  <div class="sec-head">ALL SEASONS HISTORY</div>
+  <div id="historyList"></div>
+</div>
+
+<!-- SETUP -->
+<div class="page" id="page-setup">
+  <div class="sec-head">TEAMS — SEASON <span id="setupSeason"></span></div>
+  <div id="teamSetupList"></div>
+  <div class="form-card" style="margin-top:13px;">
+    <div class="form-title">EDIT TEAM</div>
+    <div class="form-row">
+      <div class="form-group"><label>Team</label><select id="editTeamSel" onchange="loadTeamEdit()"></select></div>
+      <div class="form-group"><label>Flag Emoji</label><input type="text" id="editFlag"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Team Name</label><input type="text" id="editTeamName"></div>
+      <div class="form-group"><label>Player</label><input type="text" id="editPlayer"></div>
+    </div>
+    <button class="btn btn-primary" onclick="saveTeam()">SAVE</button>
+  </div>
+  <div style="height:10px;"></div>
+  <div class="form-card">
+    <div class="form-title" style="color:var(--gold);">🔒 ENTRY PASSWORD</div>
+    <div class="form-row">
+      <div class="form-group"><label>Set Password</label><input type="password" id="newPassword" placeholder="Enter new password"></div>
+      <div class="form-group"><label>Current</label><input type="text" id="currentPwdShow" readonly style="color:var(--green);cursor:default;" placeholder="Not set"></div>
+    </div>
+    <button class="btn btn-primary btn-sm" onclick="setAdminPassword()">SET PASSWORD</button>
+    <button class="btn btn-danger btn-sm" onclick="clearAdminPassword()" style="margin-left:8px;">CLEAR</button>
+  </div>
+  <div style="height:10px;"></div>
+  <div class="form-card">
+    <div class="form-title" style="color:var(--red);">DANGER ZONE</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn btn-danger btn-sm" onclick="resetSeason()">Reset This Season</button>
+      <button class="btn btn-danger btn-sm" onclick="resetAll()">Reset ALL Data</button>
+    </div>
+  </div>
+  <div style="height:24px;"></div>
+</div>
+
+<!-- SCORECARD MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModalDirect()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">SCORECARD</div>
+      <button class="modal-close" onclick="closeModalDirect()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- NEW SEASON MODAL -->
+<div class="modal-overlay" id="nsOverlay" onclick="if(event.target===this)closeNS()">
+  <div class="ns-modal">
+    <div class="ns-title">🏏 NEW SEASON</div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Season Number</label>
+      <input type="number" id="nsNum" min="1">
+    </div>
+    <p style="font-size:11px;color:var(--dim);margin-bottom:13px;letter-spacing:1px;">Teams copied from current season. Fresh match data.</p>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" onclick="createNewSeason()">CREATE</button>
+      <button class="btn btn-ghost" onclick="closeNS()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div class="modal-overlay" id="pwdOverlay" onclick="">
+  <div class="modal" style="max-width:320px;">
+    <div class="modal-head">
+      <div class="modal-title">🔒 ENTRY PASSWORD</div>
+    </div>
+    <p style="font-size:11px;color:var(--dim);margin-bottom:12px;letter-spacing:1px;">Admin password enter cheyyi to add/edit matches</p>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>PASSWORD</label>
+      <input type="password" id="pwdInput" placeholder="Enter password" onkeydown="if(event.key==='Enter')checkPassword()">
+    </div>
+    <div id="pwdError" style="color:var(--red);font-size:11px;margin-bottom:10px;display:none;">❌ Wrong password!</div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-primary" style="flex:1;" onclick="checkPassword()">UNLOCK</button>
+      <button class="btn btn-ghost" onclick="closePwdModal()">CANCEL</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_TEAMS=[
+  {id:'ind',name:'INDIA',flag:'🇮🇳',player:'Vijay'},
+  {id:'sa',name:'S.AFRICA',flag:'🇿🇦',player:'Swami'},
+  {id:'aus',name:'AUSTRALIA',flag:'🇦🇺',player:'Dhanush'},
+  {id:'eng',name:'ENGLAND',flag:'🏴',player:'Khaleel'},
+  {id:'nz',name:'NEW ZEALAND',flag:'🇳🇿',player:'Krishna'},
+  {id:'wi',name:'WEST INDIES',flag:'🏝️',player:'Krishna'},
+];
+
+let allSeasons={},currentSeason='5';
+
+function loadAll(){
+  allSeasons=JSON.parse(localStorage.getItem('rcpl_all')||'null');
+  if(!allSeasons){allSeasons={'5':{teams:DEFAULT_TEAMS.map(t=>({...t})),matches:[]}};}
+  currentSeason=localStorage.getItem('rcpl_cur')||Object.keys(allSeasons)[0]||'5';
+  if(!allSeasons[currentSeason])currentSeason=Object.keys(allSeasons)[0];
+}
+function saveAll(){
+  localStorage.setItem('rcpl_all',JSON.stringify(allSeasons));
+  localStorage.setItem('rcpl_cur',currentSeason);
+  try{firebase.database().ref('rcpl').set({seasons:allSeasons,currentSeason:currentSeason});}catch(e){}
+}
+function cur(){return allSeasons[currentSeason];}
+function T(){return cur().teams;}
+function M(){return cur().matches;}
+
+function buildSeasonPicker(){
+  const sel=document.getElementById('seasonPick');
+  sel.innerHTML=Object.keys(allSeasons).sort((a,b)=>b-a).map(s=>`<option value="${s}"${s===currentSeason?' selected':''}>S${s}</option>`).join('');
+}
+function switchSeason(){
+  currentSeason=document.getElementById('seasonPick').value;
+  saveAll();renderActivePage();
+}
+function openNewSeason(){
+  const nums=Object.keys(allSeasons).map(Number);
+  document.getElementById('nsNum').value=Math.max(...nums)+1;
+  document.getElementById('nsOverlay').classList.add('open');
+}
+function closeNS(){document.getElementById('nsOverlay').classList.remove('open');}
+function createNewSeason(){
+  const n=String(parseInt(document.getElementById('nsNum').value));
+  if(!n||allSeasons[n]){showToast('Already exists!');return;}
+  allSeasons[n]={teams:T().map(t=>({...t})),matches:[]};
+  currentSeason=n;
+  saveAll();buildSeasonPicker();closeNS();renderActivePage();
+  showToast('Season '+n+' created! 🎉');
+}
+
+let activePage='table';
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  activePage=id;renderPage(id);
+}
+function renderActivePage(){renderPage(activePage);}
+function renderPage(id){
+  if(id==='table')renderTable();
+  if(id==='matches')renderMatches();
+  if(id==='entry')renderEntry();
+  if(id==='bracket')renderBracket();
+  if(id==='stats')renderStats();
+  if(id==='history')renderHistory();
+  if(id==='setup')renderSetup();
+}
+
+function getStats(){
+  const st={};
+  T().forEach(t=>{st[t.id]={id:t.id,p:0,w:0,l:0,pts:0,rf:0,ra:0,of:0,oa:0};});
+  M().forEach(m=>{
+    if(!m.winner)return;
+    const s1=st[m.team1],s2=st[m.team2];
+    if(!s1||!s2)return;
+    s1.p++;s2.p++;
+    s1.rf+=m.t1runs||0;s1.ra+=m.t2runs||0;
+    s2.rf+=m.t2runs||0;s2.ra+=m.t1runs||0;
+    s1.of+=parseFloat(m.t1overs||20);s1.oa+=parseFloat(m.t2overs||20);
+    s2.of+=parseFloat(m.t2overs||20);s2.oa+=parseFloat(m.t1overs||20);
+    if(m.winner===m.team1){s1.w++;s1.pts+=2;s2.l++;}
+    else{s2.w++;s2.pts+=2;s1.l++;}
+  });
+  Object.values(st).forEach(s=>{s.nrr=s.of>0&&s.oa>0?(s.rf/s.of)-(s.ra/s.oa):0;});
+  return Object.values(st).sort((a,b)=>b.pts-a.pts||b.nrr-a.nrr);
+}
+
+function renderTable(){
+  const m=M();
+  document.getElementById('seasonBanner').innerHTML=`
+    <div><div class="sb-title">SEASON ${currentSeason}</div><div class="sb-status">ROOM CRICKET PREMIER LEAGUE</div></div>
+    <div style="text-align:right;"><div class="sb-matches">${m.length} MATCHES</div><div class="sb-status">${m.filter(x=>x.winner).length} COMPLETED</div></div>`;
+  const st=getStats();
+  document.getElementById('pointsBody').innerHTML=st.map((s,i)=>{
+    const t=T().find(x=>x.id===s.id)||{flag:'',name:s.id};
+    const nrr=(s.nrr>=0?'+':'')+s.nrr.toFixed(2);
+    return`<tr><td><span class="pos-badge pos-${i+1}">${i+1}</span></td>
+      <td><div class="team-cell"><span class="team-flag-sm">${t.flag}</span><span class="team-name-sm ${i<4?'qual':''}">${t.name}</span></div></td>
+      <td>${s.p}</td><td>${s.w}</td><td>${s.l}</td>
+      <td class="pts-cell">${s.pts}</td>
+      <td class="${s.nrr>=0?'nrr-pos':'nrr-neg'}">${nrr}</td></tr>`;
+  }).join('');
+}
+
+function renderMatches(){
+  const ms=[...M()].sort((a,b)=>(b.num||0)-(a.num||0));
+  document.getElementById('matchList').innerHTML=ms.length?ms.map(m=>{
+    const t1=T().find(x=>x.id===m.team1)||{flag:'',name:m.team1};
+    const t2=T().find(x=>x.id===m.team2)||{flag:'',name:m.team2};
+    return`<div class="match-card" onclick="showScorecard('${m.id}')">
+      <div class="match-meta">MATCH ${m.num||'?'} • T20 • S${currentSeason}</div>
+      <div class="match-teams">
+        <div class="match-team"><span class="mt-flag">${t1.flag}</span><div><div class="mt-name">${t1.name}</div><div class="mt-score">${m.t1runs||0}/${m.t1wkts||0}</div></div></div>
+        <div class="match-vs">VS</div>
+        <div class="match-team right"><span class="mt-flag">${t2.flag}</span><div><div class="mt-name">${t2.name}</div><div class="mt-score">${m.t2runs||0}/${m.t2wkts||0}</div></div></div>
+      </div>
+      ${m.winner?`<div class="match-result">🏆 ${m.resultDesc||''}</div>`:'<div class="match-pending">⏳ PENDING</div>'}
+    </div>`;
+  }).join(''):'<div class="no-data">NO MATCHES YET</div>';
+}
+
+function renderEntry(){
+  const opts=T().map(t=>`<option value="${t.id}">${t.flag} ${t.name}</option>`).join('');
+  ['team1Sel','team2Sel'].forEach(id=>document.getElementById(id).innerHTML=opts);
+  if(T().length>1)document.getElementById('team2Sel').selectedIndex=1;
+  const used=M().map(m=>m.num||0);
+  document.getElementById('matchNum').value=used.length?Math.max(...used)+1:1;
+  ['matchTitle','resultDesc','t1runs','t1wkts','t1overs','t1extras','t2runs','t2wkts','t2overs','t2extras'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+  ['t1batsmen','t2batsmen','t1bowlers','t2bowlers'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
+  updateEntryTitles();updateWinnerSel();
+  document.getElementById('team1Sel').onchange=()=>{updateEntryTitles();updateWinnerSel();};
+  document.getElementById('team2Sel').onchange=()=>{updateEntryTitles();updateWinnerSel();};
+}
+function updateEntryTitles(){
+  const t1=T().find(x=>x.id===document.getElementById('team1Sel').value)||{name:'TEAM 1',flag:''};
+  const t2=T().find(x=>x.id===document.getElementById('team2Sel').value)||{name:'TEAM 2',flag:''};
+  document.getElementById('inn1Title').textContent=t1.flag+' '+t1.name+' — BATTING';
+  document.getElementById('inn2Title').textContent=t2.flag+' '+t2.name+' — BATTING';
+}
+function updateWinnerSel(){
+  const t1=document.getElementById('team1Sel').value,t2=document.getElementById('team2Sel').value;
+  document.getElementById('winnerSel').innerHTML='<option value="">-- Winner --</option>'+
+    [t1,t2].map(id=>{const t=T().find(x=>x.id===id)||{name:id,flag:''};return`<option value="${id}">${t.flag} ${t.name}</option>`;}).join('');
+}
+function addBatsman(inn){
+  const c=document.getElementById('t'+inn+'batsmen'),d=document.createElement('div');
+  d.style.cssText='display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:4px;margin-bottom:4px;align-items:end;';
+  d.innerHTML=`<div><input placeholder="Name" style="font-size:11px;padding:5px 6px;"></div>
+    <div><input type="number" placeholder="Runs" style="font-size:11px;padding:5px 6px;"></div>
+    <div><input type="number" placeholder="Balls" style="font-size:11px;padding:5px 6px;"></div>
+    <div><select style="font-size:10px;padding:5px 2px;"><option>NOT OUT</option><option>Bowled</option><option>Caught</option><option>LBW</option><option>Run Out</option><option>Stumped</option></select></div>
+    <div><button onclick="this.closest('div[style]').remove()" style="background:var(--red);color:#fff;border:none;border-radius:5px;padding:5px 6px;cursor:pointer;font-size:10px;">✕</button></div>`;
+  c.appendChild(d);
+}
+function addBowler(inn){
+  const c=document.getElementById('t'+inn+'bowlers'),d=document.createElement('div');
+  d.style.cssText='display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:4px;margin-bottom:4px;align-items:end;';
+  d.innerHTML=`<div><input placeholder="Name" style="font-size:11px;padding:5px 6px;"></div>
+    <div><input type="number" placeholder="Ovrs" step="0.1" style="font-size:11px;padding:5px 6px;"></div>
+    <div><input type="number" placeholder="Runs" style="font-size:11px;padding:5px 6px;"></div>
+    <div><input type="number" placeholder="Wkts" style="font-size:11px;padding:5px 6px;"></div>
+    <div><button onclick="this.closest('div[style]').remove()" style="background:var(--red);color:#fff;border:none;border-radius:5px;padding:5px 6px;cursor:pointer;font-size:10px;">✕</button></div>`;
+  c.appendChild(d);
+}
+function getRows(cid,fields){
+  const rows=[];
+  document.getElementById(cid).querySelectorAll('div[style*="grid"]').forEach(row=>{
+    const inputs=row.querySelectorAll('input,select'),obj={};
+    fields.forEach((f,i)=>{if(inputs[i])obj[f]=inputs[i].value;});
+    if(obj[fields[0]])rows.push(obj);
+  });
+  return rows;
+}
+function saveMatch(){
+  const t1=document.getElementById('team1Sel').value,t2=document.getElementById('team2Sel').value;
+  const winner=document.getElementById('winnerSel').value;
+  if(t1===t2){showToast('Different teams select cheyyi!');return;}
+  if(!winner){showToast('Winner select cheyyi!');return;}
+  const m={id:'m'+Date.now(),num:parseInt(document.getElementById('matchNum').value)||M().length+1,
+    title:document.getElementById('matchTitle').value,team1:t1,team2:t2,
+    t1runs:parseInt(document.getElementById('t1runs').value)||0,t1wkts:parseInt(document.getElementById('t1wkts').value)||0,
+    t1overs:parseFloat(document.getElementById('t1overs').value)||20,t1extras:parseInt(document.getElementById('t1extras').value)||0,
+    t2runs:parseInt(document.getElementById('t2runs').value)||0,t2wkts:parseInt(document.getElementById('t2wkts').value)||0,
+    t2overs:parseFloat(document.getElementById('t2overs').value)||20,t2extras:parseInt(document.getElementById('t2extras').value)||0,
+    winner,resultDesc:document.getElementById('resultDesc').value,
+    t1batsmen:getRows('t1batsmen',['name','runs','balls','status']),
+    t1bowlers:getRows('t1bowlers',['name','overs','runs','wkts']),
+    t2batsmen:getRows('t2batsmen',['name','runs','balls','status']),
+    t2bowlers:getRows('t2bowlers',['name','overs','runs','wkts']),
+  };
+  cur().matches.push(m);saveAll();showToast('Match saved! 🏏');renderEntry();
+}
+
+function showScorecard(mid){
+  const m=M().find(x=>x.id===mid);if(!m)return;
+  const t1=T().find(x=>x.id===m.team1)||{flag:'',name:m.team1};
+  const t2=T().find(x=>x.id===m.team2)||{flag:'',name:m.team2};
+  document.getElementById('modalTitle').textContent='MATCH '+( m.num||'?')+' SCORECARD';
+  let h='';
+  const inn=(t,runs,wkts,overs,bat,bowl,opB)=>{
+    h+=`<div style="font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:6px;">${t.flag} ${t.name} INNINGS</div>`;
+    if(bat&&bat.length){
+      h+=`<table class="sc-table"><thead><tr><th style="text-align:left">BATSMAN</th><th>R</th><th>B</th><th>STATUS</th></tr></thead><tbody>`;
+      bat.forEach(b=>{h+=`<tr><td>${b.name}</td><td>${b.runs}</td><td>${b.balls}</td><td style="font-size:9px;color:var(--dim);">${b.status}</td></tr>`;});
+      h+=`</tbody></table>`;
+    }
+    h+=`<div class="sc-total">${runs}/${wkts} (${overs} ov)</div>`;
+    if(bowl&&bowl.length){
+      h+=`<div style="font-size:9px;color:var(--dim);letter-spacing:2px;margin-bottom:4px;font-family:'Bebas Neue',sans-serif;">BOWLING — ${opB.name}</div>`;
+      h+=`<table class="sc-table"><thead><tr><th style="text-align:left">BOWLER</th><th>OV</th><th>R</th><th>W</th><th>ECN</th></tr></thead><tbody>`;
+      bowl.forEach(b=>{const e=b.overs>0?(b.runs/b.overs).toFixed(1):'—';h+=`<tr><td>${b.name}</td><td>${b.overs}</td><td>${b.runs}</td><td>${b.wkts}</td><td>${e}</td></tr>`;});
+      h+=`</tbody></table>`;
+    }
+  };
+  inn(t1,m.t1runs,m.t1wkts,m.t1overs,m.t1batsmen,m.t1bowlers,t2);
+  h+=`<hr class="sc-div">`;
+  inn(t2,m.t2runs,m.t2wkts,m.t2overs,m.t2batsmen,m.t2bowlers,t1);
+  if(m.resultDesc)h+=`<div style="text-align:center;font-family:'Bebas Neue',sans-serif;font-size:11px;color:var(--green);letter-spacing:2px;margin-top:9px;">🏆 ${m.resultDesc}</div>`;
+  h+=`<div style="text-align:center;margin-top:13px;"><button class="btn btn-danger btn-sm" onclick="deleteMatch('${m.id}')">DELETE MATCH</button></div>`;
+  document.getElementById('modalBody').innerHTML=h;
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModalDirect(){document.getElementById('modalOverlay').classList.remove('open');}
+function deleteMatch(mid){
+  if(!confirm('Delete this match?'))return;
+  cur().matches=M().filter(m=>m.id!==mid);
+  saveAll();closeModalDirect();renderMatches();showToast('Deleted!');
+}
+
+function renderBracket(){
+  const st=getStats(),top4=st.slice(0,4).map(s=>T().find(t=>t.id===s.id)||{name:s.id,flag:''});
+  const tbd=(n='TBD')=>`<div class="b-team tbd">? ${n}</div>`;
+  const tr=(t)=>t?`<div class="b-team seed">${t.flag} ${t.name}</div>`:tbd();
+  document.getElementById('bracketWrap').innerHTML=`
+    <div class="b-stage">
+      <div class="b-card"><div class="b-label">⚡ QUALIFIER 1</div>${tr(top4[0])}${tr(top4[1])}<div class="b-note">Winner → Final</div></div>
+      <div class="b-vs"><div class="b-vs-line"></div><div class="b-vs-txt">R1</div><div class="b-vs-line"></div></div>
+      <div class="b-card"><div class="b-label">🔥 ELIMINATOR</div>${tr(top4[2])}${tr(top4[3])}<div class="b-note">Loser out</div></div>
+    </div>
+    <div class="b-arrow">↓&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;↓</div>
+    <div class="b-single"><div class="b-card" style="min-width:185px;"><div class="b-label">💥 QUALIFIER 2</div>${tbd('Q1 Loser')}${tbd('Elim Winner')}<div class="b-note">Winner → Final</div></div></div>
+    <div class="b-arrow">↓</div>
+    <div class="b-single"><div class="final-card"><div class="final-label">🏆 GRAND FINAL</div><div style="font-size:22px;margin-bottom:5px;">🏆</div><div class="final-teams">${top4[0]?top4[0].flag+' '+top4[0].name:'TBD'}<br><span style="font-size:10px;color:var(--dim)">vs</span><br>Q2 Winner</div></div></div>
+    <div style="font-size:9px;color:var(--dim);text-align:center;margin-top:9px;letter-spacing:2px;">Based on current standings • S${currentSeason}</div>`;
+}
+
+function renderStats(){
+  const ms=M(),tr=ms.reduce((a,m)=>a+(m.t1runs||0)+(m.t2runs||0),0),tw=ms.reduce((a,m)=>a+(m.t1wkts||0)+(m.t2wkts||0),0);
+  document.getElementById('statGrid').innerHTML=`
+    <div class="stat-box"><div class="stat-num">${ms.length}</div><div class="stat-lbl">MATCHES</div></div>
+    <div class="stat-box"><div class="stat-num">${tr}</div><div class="stat-lbl">TOTAL RUNS</div></div>
+    <div class="stat-box"><div class="stat-num">${tw}</div><div class="stat-lbl">WICKETS</div></div>
+    <div class="stat-box"><div class="stat-num">${ms.length?Math.round(tr/ms.length/2):'—'}</div><div class="stat-lbl">AVG SCORE</div></div>`;
+  const bm={},wm={};
+  ms.forEach(m=>{
+    [...(m.t1batsmen||[]),...(m.t2batsmen||[])].forEach(b=>{if(!b.name)return;bm[b.name]=bm[b.name]||{runs:0,inn:0};bm[b.name].runs+=parseInt(b.runs)||0;bm[b.name].inn++;});
+    [...(m.t1bowlers||[]),...(m.t2bowlers||[])].forEach(b=>{if(!b.name)return;wm[b.name]=wm[b.name]||{wkts:0,overs:0};wm[b.name].wkts+=parseInt(b.wkts)||0;wm[b.name].overs+=parseFloat(b.overs)||0;});
+  });
+  const tb=Object.entries(bm).sort((a,b)=>b[1].runs-a[1].runs).slice(0,5);
+  document.getElementById('topBatsmen').innerHTML=tb.length?tb.map(([n,s],i)=>`<div class="top-row"><div class="top-rank">${i+1}</div><div class="top-name">${n}<div class="top-sub">${s.inn} inn</div></div><div class="top-val">${s.runs} runs</div></div>`).join(''):'<div class="no-data" style="padding:14px;">No data</div>';
+  const tw2=Object.entries(wm).sort((a,b)=>b[1].wkts-a[1].wkts).slice(0,5);
+  document.getElementById('topBowlers').innerHTML=tw2.length?tw2.map(([n,s],i)=>`<div class="top-row"><div class="top-rank">${i+1}</div><div class="top-name">${n}<div class="top-sub">${s.overs.toFixed(1)} ov</div></div><div class="top-val">${s.wkts} wkts</div></div>`).join(''):'<div class="no-data" style="padding:14px;">No data</div>';
+}
+
+function renderHistory(){
+  const seasons=Object.keys(allSeasons).sort((a,b)=>b-a);
+  document.getElementById('historyList').innerHTML=seasons.map(s=>{
+    const sd=allSeasons[s],ms=sd.matches||[],st={};
+    (sd.teams||[]).forEach(t=>{st[t.id]={w:0,pts:0};});
+    ms.forEach(m=>{if(m.winner&&st[m.winner]){st[m.winner].w++;st[m.winner].pts+=2;}});
+    const sorted=Object.entries(st).sort((a,b)=>b[1].pts-a[1].pts);
+    const champ=sorted[0]?(sd.teams||[]).find(t=>t.id===sorted[0][0]):null;
+    const isCur=s===currentSeason;
+    return`<div class="history-card" style="${isCur?'border-color:var(--gold);':''}" onclick="jumpToSeason('${s}')">
+      <div class="hist-season">S${s}</div>
+      <div style="flex:1;"><div class="hist-champion">${champ?champ.flag+' '+champ.name:'IN PROGRESS'}</div>
+      <div class="hist-sub">${champ&&champ.player?'Player: '+champ.player:''}</div>
+      <div class="hist-sub">${ms.length} matches${isCur?' • CURRENT':''}</div></div>
+      <div style="font-size:26px;">${ms.length>0&&!isCur?'🏆':'🏏'}</div>
+    </div>`;
+  }).join('');
+}
+function jumpToSeason(s){
+  currentSeason=s;document.getElementById('seasonPick').value=s;saveAll();
+  showPage('table',document.querySelectorAll('.tab')[0]);
+  document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.remove('active');if(i===0)t.classList.add('active');});
+}
+
+function renderSetup(){
+  document.getElementById('setupSeason').textContent=currentSeason;
+  document.getElementById('teamSetupList').innerHTML=T().map(t=>`<div class="team-setup-row"><div style="font-size:20px;">${t.flag}</div><div><div style="font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:1px;">${t.name}</div><div style="font-size:11px;color:var(--dim);">Player: ${t.player}</div></div></div>`).join('');
+  document.getElementById('editTeamSel').innerHTML=T().map(t=>`<option value="${t.id}">${t.flag} ${t.name}</option>`).join('');
+  loadTeamEdit();
+}
+function loadTeamEdit(){
+  const t=T().find(x=>x.id===document.getElementById('editTeamSel').value);
+  if(!t)return;
+  document.getElementById('editFlag').value=t.flag;
+  document.getElementById('editTeamName').value=t.name;
+  document.getElementById('editPlayer').value=t.player;
+}
+function saveTeam(){
+  const t=T().find(x=>x.id===document.getElementById('editTeamSel').value);
+  if(!t)return;
+  t.flag=document.getElementById('editFlag').value;
+  t.name=document.getElementById('editTeamName').value.toUpperCase();
+  t.player=document.getElementById('editPlayer').value;
+  saveAll();renderSetup();showToast('Team saved! ✅');
+}
+function resetSeason(){
+  if(!confirm('Season '+currentSeason+' matches delete avutayi!'))return;
+  cur().matches=[];saveAll();renderActivePage();showToast('Reset!');
+}
+function resetAll(){
+  if(!confirm('ALL data delete avutundi!'))return;
+  localStorage.removeItem('rcpl_all');localStorage.removeItem('rcpl_cur');
+  loadAll();buildSeasonPicker();renderActivePage();showToast('All reset!');
+}
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+// Firebase init
+try{
+  firebase.initializeApp({apiKey:"AIzaSyA_N8yMhp0iVMQkVGtjEbX_pA_X2K78qTk",authDomain:"rcpl-5538a.firebaseapp.com",databaseURL:"https://rcpl-5538a-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"rcpl-5538a",storageBucket:"rcpl-5538a.firebasestorage.app",messagingSenderId:"790459917042",appId:"1:790459917042:web:ff10d6dfd4ccdc36a1e66b"});
+  firebase.database().ref('rcpl').on('value',(snap)=>{
+    const d=snap.val();
+    if(d&&d.seasons){
+      allSeasons=d.seasons;
+      currentSeason=d.currentSeason||Object.keys(allSeasons)[0]||'5';
+      localStorage.setItem('rcpl_all',JSON.stringify(allSeasons));
+      localStorage.setItem('rcpl_cur',currentSeason);
+      buildSeasonPicker();renderPage(activePage);
+    }
+  });
+}catch(e){console.log('Firebase error:',e);}
+
+// ===== PASSWORD SYSTEM =====
+let _unlocked = false;
+
+function getAdminPwd(){return localStorage.getItem('rcpl_pwd')||'';}
+
+function setAdminPassword(){
+  const pwd = document.getElementById('newPassword').value.trim();
+  if(!pwd){showToast('Password enter cheyyi!');return;}
+  localStorage.setItem('rcpl_pwd', pwd);
+  document.getElementById('newPassword').value='';
+  document.getElementById('currentPwdShow').value='••••••';
+  showToast('Password set chesam! 🔒');
+}
+
+function clearAdminPassword(){
+  if(!confirm('Password remove cheyyadama?'))return;
+  localStorage.removeItem('rcpl_pwd');
+  document.getElementById('currentPwdShow').value='';
+  _unlocked=false;
+  showToast('Password removed!');
+}
+
+function checkPassword(){
+  const entered = document.getElementById('pwdInput').value;
+  const pwd = getAdminPwd();
+  if(entered===pwd){
+    _unlocked=true;
+    closePwdModal();
+    // Navigate to entry
+    showPage('entry', document.querySelectorAll('.tab')[2]);
+    document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.remove('active');if(i===2)t.classList.add('active');});
+    showToast('✅ Unlocked!');
+  } else {
+    document.getElementById('pwdError').style.display='block';
+    document.getElementById('pwdInput').value='';
+  }
+}
+
+function closePwdModal(){
+  document.getElementById('pwdOverlay').classList.remove('open');
+  document.getElementById('pwdInput').value='';
+  document.getElementById('pwdError').style.display='none';
+}
+
+// Override showPage to check password for entry tab
+const _origShowPage = showPage;
+window.showPage = function(id, el){
+  const pwd = getAdminPwd();
+  if(id==='entry' && pwd && !_unlocked){
+    document.getElementById('pwdOverlay').classList.add('open');
+    setTimeout(()=>document.getElementById('pwdInput').focus(),100);
+    return;
+  }
+  _origShowPage(id, el);
+};
+
+// Load current pwd status in setup
+function loadPwdStatus(){
+  const el = document.getElementById('currentPwdShow');
+  if(el) el.value = getAdminPwd() ? '••••••' : '';
+}
+const _origRenderSetup = renderSetup;
+function renderSetup(){_origRenderSetup();loadPwdStatus();}
+// ===== END PASSWORD =====
+
+loadAll();buildSeasonPicker();renderTable();
+</script>
+</body>
+</html>
